@@ -25,6 +25,27 @@ test("India is shown with its national boundary", () => {
   assert.strictEqual(at(73.05, 33.69), "PK", "Islamabad"); assert.strictEqual(at(91.1, 29.65), "CN", "Lhasa");
 });
 
+test("India keeps its islands, and its land boundary stays where the source puts it", () => {
+  const india = byId.get("IN"), near = (lon, lat) => india.geometry.coordinates.some((poly) => d3.geoDistance(d3.geoCentroid({ type: "Polygon", coordinates: poly }), [lon, lat]) * 6371 < 12);
+  assert.ok(india.geometry.coordinates.length >= 30, "India has lost island pieces: " + india.geometry.coordinates.length);
+  for (const [name, lon, lat] of [["Kavaratti, Lakshadweep", 72.64, 10.565], ["Car Nicobar", 92.78, 9.17], ["Indira Point", 93.83, 6.76], ["Kalapani", 80.9, 30.25], ["Bara Hoti", 79.97, 30.83]])
+    assert.strictEqual(at(lon, lat), "IN", name);
+  assert.ok(near(73.05, 8.28), "Minicoy");
+  // places where a coarser map once handed strips of 30 to 130 square km to a neighbour
+  for (const [lon, lat] of [[96.31, 29.23], [92.71, 28.13], [79.42, 33.2], [78.43, 32.4], [79.8, 34.59], [80.19, 30.72], [95.6, 29.23], [73.77, 35.25], [74.4, 32.78], [73.31, 35.62], [74.14, 36.88], [97.31, 27.97]])
+    assert.strictEqual(at(lon, lat), "IN", `${lon}, ${lat}`);
+});
+
+test("islands, enclaves and gaps", () => {
+  const want = [["Melilla", -2.94, 35.29, "ES"], ["Ceuta", -5.32, 35.89, "ES"], ["Hong Kong Island", 114.17, 22.26, "CN"], ["Macao", 113.55, 22.16, "CN"], ["Penghu", 119.58, 23.57, "TW"],
+    ["Diego Garcia, Chagos", 72.42, -7.31, "MU"], ["Abyei", 28.6, 9.6, "X-ABY"], ["Southern Patagonian Ice Field", -73.3, -49.3, "X-SPI"], ["Abu Musa", 55.03, 25.87, "IR"],
+    ["West Jerusalem", 35.205, 31.777, "IL"], ["East Jerusalem, Old City", 35.234, 31.777, "PS"], ["Tel Aviv", 34.78, 32.08, "IL"]];
+  for (const [name, lon, lat, id] of want) assert.strictEqual(at(lon, lat), id, name);
+  for (const id of ["X-ABY", "X-SPI"]) assert.strictEqual(byId.get(id).properties.kind, "none");
+  assert.ok(!byId.has("IO"), "the Chagos Archipelago is drawn with Mauritius");
+  for (const [id, n] of [["KI", 20], ["TW", 5], ["JP", 10]]) assert.ok(byId.get(id).geometry.coordinates.length >= n, `${id} has lost islands`);
+});
+
 test("elsewhere the map follows UN recognition", () => {
   const want = [["Simferopol, Crimea", 34.1, 44.95, "UA"], ["Donetsk", 37.8, 48.0, "UA"], ["Golan Heights", 35.8, 33.0, "SY"], ["Pristina", 21.17, 42.66, "RS"],
     ["Kyrenia", 33.32, 35.3, "CY"], ["Hargeisa", 44.06, 9.56, "SO"], ["Laayoune", -13.2, 27.15, "EH"], ["Tifariti", -10.6, 26.15, "EH"], ["Rabat", -6.84, 34.02, "MA"],

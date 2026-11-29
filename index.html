@@ -29,14 +29,14 @@
   </header>
 
   <section class="stage" aria-label="Globe">
-    <canvas id="globe" tabindex="0" role="img"
+    <canvas id="globe" tabindex="0" role="img" aria-describedby="hint"
       aria-label="A globe you can turn. Countries with a source list are highlighted. The same lists are linked below."></canvas>
     <div id="tip" class="tip" hidden></div>
     <div class="controls">
       <button type="button" id="zin" aria-label="Zoom in">+</button>
       <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
     </div>
-    <p class="hint"><span class="mouse">Drag to turn · scroll to zoom · click a country</span><span class="touch">Drag to turn · pinch to zoom · tap a country</span></p>
+    <p class="hint" id="hint"><span class="mouse">Drag or use the arrow keys to turn · scroll or + − to zoom · click a country</span><span class="touch">Drag to turn · pinch to zoom · tap a country</span></p>
   </section>
 
   <section id="card" class="card" aria-live="polite">
@@ -66,8 +66,9 @@
     <a href="https://www.instagram.com/osint_journo/">Instagram</a> ·
     <a href="https://osintjourno.substack.com">Substack</a> ·
     <a href="https://github.com/Ghongha007/osint-globe">Source</a></p>
-  <p class="fine">Map data: Natural Earth (public domain), adapted. India is shown as on the Survey of India's maps;
-    elsewhere the map follows United Nations recognition. Showing a boundary or a name here is not an endorsement.
+  <p class="fine">Map data: Natural Earth (public domain), adapted. India's boundary follows the Survey of India's
+    depiction, simplified for a globe. Elsewhere the map follows United Nations recognition; there, showing a boundary or a
+    name is not an endorsement of any claim.
     <a href="https://github.com/Ghongha007/osint-globe#boundaries">About the boundaries</a>.</p>
 </footer>
 

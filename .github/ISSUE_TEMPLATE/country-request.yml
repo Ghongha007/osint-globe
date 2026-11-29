@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please look through the [open requests](../issues?q=is%3Aissue+is%3Aopen+label%3A%22country+request%22) first. If your country is already there, add a 👍 to that request instead of opening a new one.
+        Please look through the [open requests](https://github.com/Ghongha007/osint-globe/issues?q=is%3Aissue+is%3Aopen+label%3A%22country+request%22) first. If your country is already there, add a 👍 to that request instead of opening a new one.
   - type: input
     id: country
     attributes:

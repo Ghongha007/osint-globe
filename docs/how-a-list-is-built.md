@@ -8,7 +8,7 @@ Every list linked from the globe follows the same format and the same rules. The
 
 | File | What |
 |---|---|
-| `research/entries.json` | The list: usually 150 to 180 entries. Quality matters more than count |
+| `research/entries.json` | The list: usually 150 to 190 entries. Quality matters more than count |
 | `research/NOTES.md` | Research notes: what moved or died, what you could not confirm, what you left out and why |
 | `HEADER.md` | The introduction, "How to read the tables", "What is deliberately left out", "Using these sources well" |
 | `FOOTER.md` | Contributing, related lists, licence |

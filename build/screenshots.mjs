@@ -19,4 +19,4 @@ await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, dev
 await send("Page.navigate", { url: "about:blank" }, s); await send("Page.navigate", { url }, s); await wait(2500);
 await ev(`(() => { const st = document.createElement("style"); st.textContent = "footer,.hint,.controls,.search,.more{display:none!important} .wrap{padding-top:54px;grid-template-rows:auto auto auto} #globe{max-width:560px!important} .card{display:none} h1{font-size:3.4rem} .lede{font-size:1.25rem} body{overflow:hidden}"; document.head.appendChild(st); })()`);
 await wait(500); await ev(still); await wait(300); await shot("og.jpg", 88);
-process.exit(0);
+send("Browser.close"); setTimeout(() => process.exit(0), 400);

@@ -41,22 +41,25 @@ Turn the globe, pick a country, and open a checked list of its public records, o
 
 A world map has to choose how to draw disputed places. This one follows two rules.
 
-1. **India is shown with its national boundary, as on the Survey of India's maps.** That includes all of Jammu and Kashmir and Ladakh, with Aksai Chin and the Shaksgam valley, and Arunachal Pradesh.
+1. **India is shown with its national boundary, following the Survey of India's depiction.** That includes all of Jammu and Kashmir and Ladakh, with Aksai Chin and the Shaksgam valley, Arunachal Pradesh, Lakshadweep and the Andaman and Nicobar Islands. The line is simplified for a globe, and no piece of 10 square km or more is moved by that.
 2. **Elsewhere the map follows United Nations recognition:** the 193 member states and the two observer states, the Holy See and Palestine.
-   - Crimea is part of Ukraine (General Assembly resolution 68/262).
-   - The Golan Heights are part of Syria (Security Council resolution 497).
+   - Crimea is drawn within Ukraine (General Assembly resolution 68/262).
+   - The Golan Heights are drawn within Syria (Security Council resolution 497 declared Israel's 1981 annexation null and void).
+   - East Jerusalem is drawn within Palestine (Security Council resolution 2334 speaks of "the Palestinian territory occupied since 1967, including East Jerusalem").
    - Kosovo is drawn within Serbia: it is not a UN member, and Security Council resolution 1244 remains in force.
    - Northern Cyprus is drawn within Cyprus (Security Council resolutions 541 and 550).
    - Somaliland is drawn within Somalia.
    - Western Sahara is its own area: the UN lists it as a Non-Self-Governing Territory.
-   - One addition to the UN list: Taiwan is shown as a separate country, although it is not a UN member.
+   - The Chagos Archipelago is drawn with Mauritius (General Assembly resolution 73/295).
+   - The Abyei Area, between Sudan and South Sudan, and the Southern Patagonian Ice Field, between Argentina and Chile, have no settled line. They are drawn as areas of their own and cannot be selected.
+   - One exception to this rule: Taiwan is shown as a separate country. It is not a UN member.
    - Hong Kong and Macao are drawn with China, and the China list covers them.
 
-Dependent territories such as Greenland, Puerto Rico and the Falkland Islands (Malvinas) are separate areas, described as linked to the state that administers them.
+Dependent territories such as Greenland, Puerto Rico and the Falkland Islands (Malvinas) are separate areas, described as linked to the state that administers them. The Cook Islands and Niue are described as self-governing in free association with New Zealand.
 
-The shapes come from [Natural Earth](https://www.naturalearthdata.com/) (public domain), version 5.1.2: its "India point of view" country boundaries at 1:10 million, simplified, with Western Sahara split from Morocco. Smaller disputed areas follow that dataset. `build/build_map.sh` rebuilds the map, and the tests check about 30 places against the two rules.
+The shapes come from [Natural Earth](https://www.naturalearthdata.com/) (public domain), version 5.1.2: its "India point of view" country boundaries at 1:10 million, simplified, with the changes listed above. Smaller disputed areas follow that dataset: for example, Hala'ib is drawn with Egypt, the Ilemi Triangle with Kenya and Mayotte with France. `build/build_map.sh` rebuilds the map, `build/check_india.sh` measures what simplifying moved along India's boundary, and the tests check about 60 places against the two rules.
 
-Showing a boundary or a name here is not an endorsement of any claim. If something is drawn wrongly by these rules, please open an issue.
+For the places under rule 2, showing a boundary or a name is not an endorsement of any claim. If something is drawn wrongly by these rules, please open an issue.
 
 ## Run it yourself
 
@@ -69,6 +72,6 @@ cd build && npm install && ./fetch_source.sh && ./build_map.sh    # rebuild data
 
 ## Licence
 
-Code: MIT. Map data: Natural Earth, public domain. Libraries in `vendor/` (d3-array, d3-geo, topojson-client): ISC. Font: Inter, SIL Open Font License 1.1. Each country list has its own licence, stated in its repo.
+Code: MIT. Map data: Natural Earth, public domain. Libraries in `vendor/` (d3-array, d3-geo, topojson-client): ISC; d3-geo also includes MIT-licensed code from GeographicLib. Their licence texts are in `vendor/`. Font: Inter, SIL Open Font License 1.1. Each country list has its own licence, stated in its repo.
 
 Made by [OSINT JOURNO](https://github.com/OSINT-JOURNO).

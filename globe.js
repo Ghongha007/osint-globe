@@ -17,6 +17,9 @@
   let features = [], land = null, borders = null, small = [], withList = [];
   const byId = new Map(), lists = new Map();
   const suggestUrl = (name) => `${REPO}/issues/new?template=country-request.yml&title=${encodeURIComponent("Country request: " + name)}&country=${encodeURIComponent(name)}`;
+  const FREE = new Set(["CK", "NU"]), THE = new Set(["United Kingdom", "United States", "Netherlands"]);
+  // the area a link such as #in points at; a badly formed link is ignored
+  const fromHash = () => { try { const f = byId.get(decodeURIComponent(location.hash.slice(1)).toUpperCase()); return f && f.kind !== "none" ? f : null; } catch (_) { return null; } };
   const nice = (d) => { const [y, m, dd] = d.split("-").map(Number); return `${dd} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 
   // ---------------------------------------------------------------- data
@@ -31,16 +34,16 @@
       f.centre = d3.geoCentroid(main); f.area = d3.geoArea(f); f.bounds = d3.geoBounds(f);
       byId.set(f.id, f);
     }
-    for (const l of L.lists) if (byId.has(l.iso)) lists.set(l.iso, l);
+    for (const l of L.lists) if (byId.has(l.iso) && /^https:\/\/github\.com\//.test(l.repo)) lists.set(l.iso, l);
     withList = [...lists.keys()].map((id) => byId.get(id));
     small = features.filter((f) => f.kind !== "none" && f.area < 0.0006);   // too small to hit reliably: also matched by nearness
     land = topojson.merge(world, obj.geometries);
     borders = topojson.mesh(world, obj, (a, b) => a !== b);
     buildLists(L); buildSearch();
-    const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
-    if (h && byId.has(h)) { S.spin = false; select(byId.get(h), { fly: false }); }
+    const linked = fromHash();
+    if (linked) { S.spin = false; select(linked, { fly: false }); }
     resize(); kick();
-  }).catch(() => { $("card").innerHTML = `<p class="card-idle">The map could not be loaded. The lists are linked below.</p>`; });
+  }).catch(() => { $("card").innerHTML = `<p class="card-idle">The map could not be loaded. The lists are linked below.</p>`; document.querySelector(".stage").hidden = true; });
 
   // ---------------------------------------------------------------- drawing
   function resize() {
@@ -124,14 +127,14 @@
   function card(f) {
     const l = lists.get(f.id), el = $("card");
     if (l) {
-      el.innerHTML = `<h2>${esc(f.name)}</h2><p class="sub">${l.sources ? `${l.sources} sources` : "Source list"}${l.checked ? ` · checked ${esc(nice(l.checked))}` : ""}</p>
+      el.innerHTML = `<h2>${esc(f.name)}</h2><p class="sub">${l.sources ? `${esc(l.sources)} sources` : "Source list"}${l.checked ? ` · checked ${esc(nice(l.checked))}` : ""}</p>
         ${l.topics ? `<ul class="topics">${l.topics.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         <a class="btn primary" href="${esc(l.repo)}">Open the ${esc(f.name)} list</a>
         <p class="also">Or click ${esc(f.name)} again on the globe.</p>`;
       return;
     }
     const owner = f.of && [...lists.values()].find((x) => x.name === f.of);
-    el.innerHTML = `<h2>${esc(f.name)}</h2><p class="sub">${f.of ? `A territory linked to ${esc(f.of === "United Kingdom" || f.of === "United States" || f.of === "Netherlands" ? "the " + f.of : f.of)}. ` : ""}No list yet.</p>
+    el.innerHTML = `<h2>${esc(f.name)}</h2><p class="sub">${!f.of ? "" : FREE.has(f.id) ? `Self-governing, in free association with ${esc(f.of)}. ` : `A territory linked to ${esc(THE.has(f.of) ? "the " + f.of : f.of)}. `}No list yet.</p>
       <a class="btn ghost" href="${esc(suggestUrl(f.name))}">Suggest a list for ${esc(f.name)}</a>
       <p class="also">${owner ? `The <a href="${esc(owner.repo)}">${esc(owner.name)} list</a> may cover some of its records. ` : ""}Know its sources?
         <a href="${REPO}/blob/main/docs/how-a-list-is-built.md">Start the list yourself</a>.</p>`;
@@ -181,7 +184,7 @@
     if (k === "ArrowLeft") S.rot[0] += step; else if (k === "ArrowRight") S.rot[0] -= step;
     else if (k === "ArrowUp") S.rot[1] = clamp(S.rot[1] - step, -80, 80); else if (k === "ArrowDown") S.rot[1] = clamp(S.rot[1] + step, -80, 80);
     else if (k === "+" || k === "=") S.zoom = clamp(S.zoom * 1.3, 1, 6); else if (k === "-") S.zoom = clamp(S.zoom / 1.3, 1, 6);
-    else if (k === "Enter" && S.sel && lists.has(S.sel.id)) { location.href = lists.get(S.sel.id).repo; return; }
+    else if (k === "Enter" && S.sel && lists.has(S.sel.id)) { window.open(lists.get(S.sel.id).repo, "_blank", "noopener"); return; }   // as a second click does
     else return;
     e.preventDefault(); S.spin = false; S.anim = null; render();
   });
@@ -190,45 +193,49 @@
   function showTip(f, x, y) {
     if (!f) { hideTip(); canvas.style.cursor = ""; return; }
     const l = lists.get(f.id);
-    tip.innerHTML = `<b>${esc(f.name)}</b> ${l ? `<span class="has">· ${l.sources ? l.sources + " sources" : "list"}</span>` : `<span>· no list yet</span>`}`;
+    tip.innerHTML = `<b>${esc(f.name)}</b> ${l ? `<span class="has">· ${l.sources ? esc(l.sources) + " sources" : "list"}</span>` : `<span>· no list yet</span>`}`;
     tip.style.left = canvas.offsetLeft + x + "px"; tip.style.top = canvas.offsetTop + y + "px"; tip.hidden = false; canvas.style.cursor = "pointer";
   }
   function hideTip() { tip.hidden = true; }
   new ResizeObserver(resize).observe(canvas);
-  window.addEventListener("hashchange", () => { const f = byId.get(decodeURIComponent(location.hash.slice(1)).toUpperCase()); if (f && f !== S.sel) select(f); });
+  window.addEventListener("hashchange", () => { const f = fromHash(); if (f && f !== S.sel) select(f); });
 
   // ---------------------------------------------------------------- lists and search
   function buildLists(L) {
     const all = [...lists.values()], n = all.reduce((a, l) => a + (l.sources || 0), 0);
     $("stats").textContent = `${all.length} country lists so far, ${n.toLocaleString("en")} checked sources.`;
-    $("lists").innerHTML = all.map((l) => `<li><a href="${esc(l.repo)}" data-id="${esc(l.iso)}">${esc(l.name)}${l.sources ? ` <span>${l.sources}</span>` : ""}</a></li>`).join("");
+    $("lists").innerHTML = all.map((l) => `<li><a href="${esc(l.repo)}" data-id="${esc(l.iso)}">${esc(l.name)}${l.sources ? ` <span>${esc(l.sources)}</span>` : ""}</a></li>`).join("");
     for (const a of $("lists").querySelectorAll("a")) {                            // pointing at a chip shows the country on the globe
       const show = () => { const f = byId.get(a.dataset.id); if (f && S.sel !== f) { S.spin = false; S.hover = f; flyTo(f); } };
-      a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
+      const clear = () => { if (S.hover) { S.hover = null; render(); } };
+      a.addEventListener("mouseenter", show); a.addEventListener("focus", show); a.addEventListener("mouseleave", clear); a.addEventListener("blur", clear);
     }
   }
   function buildSearch() {
     const q = $("q"), box = $("results"), all = features.filter((f) => f.kind !== "none").sort((a, b) => a.name.localeCompare(b.name));
     let shown = [], at = -1;
     const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const ALIAS = { TR: "turkey", GB: "uk britain england scotland wales", US: "usa america", CI: "ivory coast", MM: "burma", CZ: "czech republic", SZ: "swaziland", CV: "cape verde",
+      TL: "east timor", KP: "dprk", KR: "rok", AE: "uae emirates", CD: "drc congo-kinshasa", CG: "congo-brazzaville", VA: "vatican", MK: "macedonia", NL: "holland", MU: "chagos" };   // other names people type
+    const alias = (f) => " " + (ALIAS[f.id] || "");
     function draw() {
       box.innerHTML = shown.map((f, i) => `<li role="option" id="r${i}" aria-selected="${i === at}"><span>${esc(f.name)}</span>${lists.has(f.id) ? `<span class="has">list</span>` : `<span class="none">no list yet</span>`}</li>`).join("");
-      box.hidden = !shown.length; q.setAttribute("aria-expanded", String(!!shown.length)); q.setAttribute("aria-activedescendant", at >= 0 ? "r" + at : "");
+      box.hidden = !shown.length; q.setAttribute("aria-expanded", String(!!shown.length)); if (at >= 0) q.setAttribute("aria-activedescendant", "r" + at); else q.removeAttribute("aria-activedescendant");
     }
     function choose(f) { shown = []; at = -1; draw(); q.value = f.name; select(f); }
     q.addEventListener("input", () => {
       const s = fold(q.value.trim());
-      shown = !s ? [] : [...all.filter((f) => fold(f.name).startsWith(s)), ...all.filter((f) => !fold(f.name).startsWith(s) && fold(f.name).includes(s))].slice(0, 8);
+      shown = !s ? [] : [...all.filter((f) => fold(f.name).startsWith(s)), ...all.filter((f) => !fold(f.name).startsWith(s) && (fold(f.name).includes(s) || alias(f).includes(" " + s)))].slice(0, 8);
       at = shown.length ? 0 : -1; draw();
     });
     q.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown" && shown.length) { at = (at + 1) % shown.length; draw(); e.preventDefault(); }
       else if (e.key === "ArrowUp" && shown.length) { at = (at - 1 + shown.length) % shown.length; draw(); e.preventDefault(); }
-      else if (e.key === "Enter" && at >= 0) { choose(shown[at]); e.preventDefault(); }
-      else if (e.key === "Escape") { shown = []; draw(); }
+      else if (e.key === "Enter" && shown[at]) { choose(shown[at]); e.preventDefault(); }
+      else if (e.key === "Escape") { shown = []; at = -1; draw(); }
     });
-    box.addEventListener("pointerdown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); choose(shown[+li.id.slice(1)]); } });
-    q.addEventListener("blur", () => setTimeout(() => { shown = []; draw(); }, 120));
+    box.addEventListener("pointerdown", (e) => { const li = e.target.closest("li"), f = li && shown[+li.id.slice(1)]; if (f) { e.preventDefault(); choose(f); } });
+    q.addEventListener("blur", () => setTimeout(() => { shown = []; at = -1; draw(); }, 120));
   }
   window.__GLOBE_TEST = { S, pick, select, render, byId, lists, project: (p) => { setProjection(); return projection(p); } };   // used by the tests
 })();
