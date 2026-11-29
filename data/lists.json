@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23",
+ "updated": "2026-11-29",
  "lists": [
   {
    "iso": "CN",
@@ -29,6 +29,21 @@
     "Tenders and spending",
     "Land, property and environment",
     "Maps, satellite and geodata"
+   ]
+  },
+  {
+   "iso": "IR",
+   "name": "Iran",
+   "repo": "https://github.com/Ghongha007/iran-osint",
+   "sources": 174,
+   "checked": "2026-11-29",
+   "topics": [
+    "Companies and money",
+    "Sanctions and export controls",
+    "Oil, shipping and trade",
+    "Courts and law",
+    "Government, parliament and officials",
+    "Tenders and procurement"
    ]
   },
   {
