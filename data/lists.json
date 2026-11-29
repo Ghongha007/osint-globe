@@ -47,6 +47,21 @@
    ]
   },
   {
+   "iso": "KP",
+   "name": "North Korea",
+   "repo": "https://github.com/Ghongha007/north-korea-osint",
+   "sources": 173,
+   "checked": "2026-11-29",
+   "topics": [
+    "State media and its monitors",
+    "Leadership, government and law",
+    "UN sanctions and their monitors",
+    "National sanctions and enforcement",
+    "Ships, trade and money",
+    "Cyber operations and crypto theft"
+   ]
+  },
+  {
    "iso": "RU",
    "name": "Russia",
    "repo": "https://github.com/Ghongha007/russia-osint",
