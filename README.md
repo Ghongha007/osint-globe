@@ -49,7 +49,8 @@ A world map has to choose how to draw disputed places. This one follows two rule
    - Northern Cyprus is drawn within Cyprus (Security Council resolutions 541 and 550).
    - Somaliland is drawn within Somalia.
    - Western Sahara is its own area: the UN lists it as a Non-Self-Governing Territory.
-   - Taiwan is a separate area you can select, named "Taiwan". It is not a UN member, and the name says nothing about its status. Hong Kong and Macao are drawn with China, and the China list covers them.
+   - One addition to the UN list: Taiwan is shown as a separate country, although it is not a UN member.
+   - Hong Kong and Macao are drawn with China, and the China list covers them.
 
 Dependent territories such as Greenland, Puerto Rico and the Falkland Islands (Malvinas) are separate areas, described as linked to the state that administers them.
 
