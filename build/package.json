@@ -1,0 +1,1 @@
+{"name":"osint-globe-build","private":true,"description":"Map build tools for the OSINT Globe (not needed to run the site)","dependencies":{"mapshaper":"^0.6.121"}}

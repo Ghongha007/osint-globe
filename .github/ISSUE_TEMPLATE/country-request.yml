@@ -1,0 +1,29 @@
+name: Country request
+description: Ask for a source list for a country that doesn't have one yet
+title: "Country request: "
+labels: ["country request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look through the [open requests](../issues?q=is%3Aissue+is%3Aopen+label%3A%22country+request%22) first. If your country is already there, add a 👍 to that request instead of opening a new one.
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      placeholder: Kenya
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources you would want in it (optional)
+      description: "Registries, court records, tender portals, open data, monitoring groups. Public sources only: no people-search services and nothing built on leaked personal data."
+  - type: dropdown
+    id: help
+    attributes:
+      label: Could you help build or check it?
+      options:
+        - No, just asking
+        - Yes, I can suggest sources
+        - Yes, I can help check links
