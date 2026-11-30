@@ -77,6 +77,21 @@
    ]
   },
   {
+   "iso": "PK",
+   "name": "Pakistan",
+   "repo": "https://github.com/Ghongha007/pakistan-osint",
+   "sources": 179,
+   "checked": "2026-11-30",
+   "topics": [
+    "Companies, markets and tax",
+    "Sanctions, terrorist designations and FATF",
+    "Courts and law",
+    "Parliament, government and officials",
+    "Elections and political money",
+    "Procurement, budgets and aid"
+   ]
+  },
+  {
    "iso": "RU",
    "name": "Russia",
    "repo": "https://github.com/Ghongha007/russia-osint",
