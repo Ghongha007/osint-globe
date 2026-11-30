@@ -77,10 +77,15 @@
     if (S.sel) { ctx.beginPath(); path(S.sel); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.lineJoin = "round"; ctx.stroke(); }
     ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = C.rim; ctx.lineWidth = 1; ctx.stroke();
     ctx.font = `600 ${Math.round(clamp(11 + S.zoom, 12, 15))}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (const f of withList) {                                                   // names on the countries that have a list
-      if (!visible(f.centre)) continue;
+    const placed = [], lh = Math.round(clamp(11 + S.zoom, 12, 15)) + 4;           // names on the countries that have a list;
+    for (const f of withList) {                                                   // a name that would overlap another moves a line up
+      if (!visible(f.centre)) continue;                                           // or down, or is left out (the country stays teal)
       const p = projection(f.centre); if (!p) continue;
-      ctx.lineWidth = 3; ctx.strokeStyle = C.halo; ctx.strokeText(f.name, p[0], p[1]); ctx.fillStyle = C.label; ctx.fillText(f.name, p[0], p[1]);
+      const w = ctx.measureText(f.name).width + 6;
+      const at = [0, -lh, lh].map((dy) => [p[0], p[1] + dy]).find(([x, y]) => !placed.some((b) => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < lh));
+      if (!at) continue;
+      placed.push([at[0], at[1], w]);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.halo; ctx.strokeText(f.name, at[0], at[1]); ctx.fillStyle = C.label; ctx.fillText(f.name, at[0], at[1]);
     }
   }
 

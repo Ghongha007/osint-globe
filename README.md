@@ -20,6 +20,7 @@ Turn the globe, pick a country, and open a checked list of its public records, o
 | China | 170 | 2026-11-19 | [china-osint](https://github.com/Ghongha007/china-osint) |
 | India | 179 | 2026-11-16 | [india-osint](https://github.com/Ghongha007/india-osint) |
 | Iran | 174 | 2026-11-29 | [iran-osint](https://github.com/Ghongha007/iran-osint) |
+| Japan | 179 | 2026-11-30 | [japan-osint](https://github.com/Ghongha007/japan-osint) |
 | North Korea | 173 | 2026-11-29 | [north-korea-osint](https://github.com/Ghongha007/north-korea-osint) |
 | Russia | 167 | 2026-11-19 | [russia-osint](https://github.com/Ghongha007/russia-osint) |
 | Ukraine | 170 | 2026-11-23 | [ukraine-osint](https://github.com/Ghongha007/ukraine-osint) |
